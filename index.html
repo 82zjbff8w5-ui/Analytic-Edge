@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Edge Analyst</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Edge Analyst">
+<meta name="theme-color" content="#00d4aa">
+
+<link rel="manifest" href="data:application/json,{
+  "name":"Edge Analyst",
+  "short_name":"Edge",
+  "start_url":".",
+  "display":"standalone",
+  "background_color":"#0a0c0f",
+  "theme_color":"#00d4aa",
+  "icons":[{"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAADJ0lEQVR4nO3XvYpVZxiG4VeZECtT2CWFIqIW/oEBCaQRq4CNYKWCOYWcgYWdB2AlWAueQEhCElACJgMGEW3ERgPTWKooajHISLB1L/C+rmp/azdPc7O+tW3u3Xg7ELV96QGwJAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIG1t6QGLOH5h5vC+rfPJb2cunt78ffPXmcvXZn65OrPrq2X2sTLNAL5Ym7l+6eP//f7PzPkfZv5cnzlzcqWzWD1XoA+9eDnz/OXM2VMzf6wvvYYVEMCHbt2d+f7YzJ6vZ55uzLx6vfQiPrHmFejV65kfL22dfzo3c3T/zG93Zh48nvn5r5mNZzN/35/57shSK1mBZgAf+wZ482bm8X8zN69snm/d3fweEMBnzRXovfWHMwd2b52PH5y5/e9ye1iJ5hvg/1egY/s3n504tPVsx5czu3bOPHoys/eblU9kNbbNvRtvlx4BS3EFIk0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEgTAGkCIE0ApAmANAGQJgDSBECaAEh7B1wfP+q3x/KDAAAAAElFTkSuQmCC","sizes":"192x192","type":"image/png"}]
+}">
+
+<style>
+body {
+  margin:0;
+  font-family:-apple-system,system-ui;
+  background:#0a0c0f;
+  color:#e8edf5;
+}
+.container { padding:20px; max-width:500px; margin:auto; }
+h1 { font-size:28px; }
+input, button {
+  width:100%; padding:12px; margin-top:10px;
+  border-radius:10px; border:none;
+}
+input { background:#111318; color:white; }
+button { background:#00d4aa; font-weight:700; }
+.result { margin-top:15px; }
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>Edge Analyst</h1>
+
+<input id="odds" type="number" placeholder="Decimal odds" step="0.01">
+<input id="prob" type="number" placeholder="True probability %" step="0.1">
+
+<button onclick="calc()">Calculate Edge</button>
+
+<div class="result" id="out"></div>
+</div>
+
+<script>
+function calc() {
+  const odds = parseFloat(document.getElementById('odds').value);
+  const prob = parseFloat(document.getElementById('prob').value)/100;
+  if(!odds||!prob) return;
+
+  const implied = 1/odds;
+  const edge = (prob-implied)*100;
+
+  document.getElementById('out').innerText =
+    "Edge: " + edge.toFixed(2) + "%";
+}
+
+if('serviceWorker' in navigator){
+  const sw = `
+  self.addEventListener('fetch',e=>{
+    e.respondWith(fetch(e.request).catch(()=>caches.match(e.request)));
+  });
+  `;
+  const blob = new Blob([sw],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob));
+}
+</script>
+
+</body>
+</html>
